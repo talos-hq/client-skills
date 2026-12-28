@@ -1,5 +1,5 @@
 # Tool configuration only: this repo is a collection of scripts, not a package.
-# CI and the README pin the tools themselves (ruff 0.12.10, basedpyright 1.40.2).
+# CI and the README pin the tools themselves (ruff 0.12.10, pyrighter 0.3.0).
 
 [tool.ruff]
 line-length = 88
@@ -13,7 +13,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 # Pre-existing gate script: leave its formatting alone in unrelated PRs.
 "scripts/validate_skills.py" = ["E501"]
 
-[tool.basedpyright]
+[tool.pyrighter]
 typeCheckingMode = "basic"
 pythonVersion = "3.11"
 include = ["scripts", "tests"]
