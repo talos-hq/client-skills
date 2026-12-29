@@ -7,8 +7,8 @@ on:
       - "skills/**"
       - "scripts/**"
       - "tests/**"
+      - "docs/env.json"
       - "pyproject.toml"
-      - ".pyrighter/**"
       - "lint"
       - ".github/workflows/validate-skills.yml"
   pull_request:
@@ -16,8 +16,8 @@ on:
       - "skills/**"
       - "scripts/**"
       - "tests/**"
+      - "docs/env.json"
       - "pyproject.toml"
-      - ".pyrighter/**"
       - "lint"
       - ".github/workflows/validate-skills.yml"
   workflow_dispatch:
@@ -48,7 +48,7 @@ jobs:
           verify-compile-cache: "off"
       - name: Python lint (soldr)
         run: soldr lint python --check
-      - name: Pyrighter baseline check
-        run: uvx --from https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl pyrighter --baselinemode lock
+      - name: Pyrighter check (zero baseline)
+        run: uvx --from https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl pyrighter
       - name: Validate every skill
         run: uv run --no-project scripts/validate_skills.py --strict

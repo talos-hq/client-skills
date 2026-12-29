@@ -44,7 +44,13 @@ class Report:
     warnings: list[str] = field(default_factory=list)
 
 
-def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
+@dataclass(frozen=True, slots=True)
+class ParsedFrontmatter:
+    keys: dict[str, str]
+    body: str
+
+
+def parse_frontmatter(text: str) -> ParsedFrontmatter:
     """Split a SKILL.md into its top-level frontmatter keys and its body.
 
     Deliberately a hand parser: these files use a flat subset (scalars and
@@ -52,16 +58,16 @@ def parse_frontmatter(text: str) -> tuple[dict[str, str], str]:
     """
     lines = text.splitlines()
     if not lines or lines[0].strip() != "---":
-        return {}, text
+        return ParsedFrontmatter(keys={}, body=text)
     keys: dict[str, str] = {}
     for index, line in enumerate(lines[1:], start=1):
         if line.strip() == "---":
-            return keys, "\n".join(lines[index + 1 :])
+            return ParsedFrontmatter(keys=keys, body="\n".join(lines[index + 1 :]))
         if not line or line.startswith((" ", "\t", "#")) or ":" not in line:
             continue
         key, _, value = line.partition(":")
         keys[key.strip()] = value.strip().strip("\"'")
-    return {}, text
+    return ParsedFrontmatter(keys={}, body=text)
 
 
 def check_frontmatter(
@@ -123,8 +129,8 @@ def validate(skill_dir: Path) -> Report:
         report.errors.append("missing SKILL.md")
         return report
     text = skill_md.read_text(encoding="utf-8")
-    keys, body = parse_frontmatter(text)
-    check_frontmatter(skill_dir, keys, body, report)
+    parsed = parse_frontmatter(text)
+    check_frontmatter(skill_dir, parsed.keys, parsed.body, report)
     check_secrets(text, report)
     return report
 
