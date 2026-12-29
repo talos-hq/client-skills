@@ -3,9 +3,23 @@ name: Validate skills
 on:
   push:
     branches: [main]
-    paths: ["skills/**", "scripts/validate_skills.py", ".github/workflows/validate-skills.yml"]
+    paths:
+      - "skills/**"
+      - "scripts/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".pyrighter/**"
+      - "lint"
+      - ".github/workflows/validate-skills.yml"
   pull_request:
-    paths: ["skills/**", "scripts/validate_skills.py", ".github/workflows/validate-skills.yml"]
+    paths:
+      - "skills/**"
+      - "scripts/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".pyrighter/**"
+      - "lint"
+      - ".github/workflows/validate-skills.yml"
   workflow_dispatch:
 
 permissions:
@@ -17,13 +31,24 @@ concurrency:
 
 jobs:
   validate:
-    name: validate skills
-    runs-on: ubuntu-latest
+    name: validate skills & python lint
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Set up soldr
+        uses: forge-ci/setup-soldr@v0
+        with:
+          cache: false
+          verify-compile-cache: "off"
+      - name: Python lint (soldr)
+        run: soldr lint python --check
+      - name: Pyrighter baseline check
+        run: uvx --from https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl pyrighter --baselinemode lock
       - name: Validate every skill
         run: uv run --no-project scripts/validate_skills.py --strict

@@ -17,6 +17,14 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 typeCheckingMode = "basic"
 pythonVersion = "3.11"
 include = ["scripts", "tests"]
-exclude = ["**/.venv", "**/__pycache__"]
+exclude = ["**/.venv", "**/__pycache__", ".cache"]
+reportMissingTypeStubs = false
+reportUnusedImport = true
+
+[tool.basedpyright]
+typeCheckingMode = "basic"
+pythonVersion = "3.11"
+include = ["scripts", "tests"]
+exclude = ["**/.venv", "**/__pycache__", ".cache"]
 reportMissingTypeStubs = false
 reportUnusedImport = true
