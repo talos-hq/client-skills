@@ -76,7 +76,7 @@ The Python in `scripts/` and `tests/` is checked with pinned tools (config in `p
 ```bash
 uvx ruff@0.12.10 format --check .
 uvx ruff@0.12.10 check .
-uvx --from https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl pyrighter
+uvx --from https://github.com/forge-ci/pyrighter/releases/download/v0.4.0/pyrighter-0.4.0-py3-none-any.whl pyrighter
 ```
 
 ## Consent-gated sudo
