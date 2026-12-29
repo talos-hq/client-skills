@@ -49,6 +49,6 @@ jobs:
       - name: Python lint (soldr)
         run: soldr lint python --check
       - name: Pyrighter check (zero baseline)
-        run: uvx --from https://github.com/forge-ci/pyrighter/releases/download/v0.3.0/pyrighter-0.3.0-py3-none-any.whl pyrighter
+        run: uvx --from https://github.com/forge-ci/pyrighter/releases/download/v0.4.0/pyrighter-0.4.0-py3-none-any.whl pyrighter --threads 4
       - name: Validate every skill
         run: uv run --no-project scripts/validate_skills.py --strict

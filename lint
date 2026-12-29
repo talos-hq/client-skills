@@ -55,8 +55,13 @@ if (( NO_CACHE == 0 && FIX_MODE == 0 )) && command -v zccache >/dev/null 2>&1; t
     fi
 fi
 
+PYRIGHTER_WHL="https://github.com/forge-ci/pyrighter/releases/download/v0.4.0/pyrighter-0.4.0-py3-none-any.whl"
+
 lint_rc=0
 soldr lint python "${SOLDR_ARGS[@]}" || lint_rc=$?
+if (( lint_rc == 0 && FIX_MODE == 0 )); then
+    uvx --from "${PYRIGHTER_WHL}" pyrighter --threads 4 || lint_rc=$?
+fi
 
 if (( USE_FP == 1 )); then
     if (( lint_rc == 0 )); then

@@ -28,6 +28,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -131,7 +132,7 @@ def request(checks: Checks, *command: str, reason: str = "e2e: prove the path") 
         completed.stdout.strip().splitlines()[0] if completed.stdout.strip() else ""
     )
     checks.check(
-        f"request {' '.join(command)} returns an id",
+        f"request {shlex.join(command)} returns an id",
         completed.returncode == 0 and bool(HEX_ID.match(approval_id)),
         short(completed) if not HEX_ID.match(approval_id) else approval_id,
     )

@@ -1,5 +1,5 @@
 # Tool configuration only: this repo is a collection of scripts, not a package.
-# CI and the README pin the tools themselves (ruff 0.12.10, pyrighter 0.3.0).
+# CI and the README pin the tools themselves (ruff 0.12.10, pyrighter 0.4.0).
 
 [tool.ruff]
 line-length = 88
