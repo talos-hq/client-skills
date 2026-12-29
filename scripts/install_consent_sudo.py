@@ -32,8 +32,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, NoReturn
+from typing import NoReturn, TypedDict
+
+from _env import EnvKey, get_env
 
 HELPER_PATH = Path("/usr/local/libexec/hermes-consent-exec")
 CONFIG_DIR = Path("/etc/hermes-consent")
@@ -91,8 +94,20 @@ def is_nixos() -> bool:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class OwnerIds:
+    uid: int
+    gid: int
+
+
+class ConfigPayload(TypedDict):
+    agent_user: str
+    telegram_user_id: int
+    ttl_minutes: int
+
+
 def resolve_agent_user(explicit: str | None) -> str:
-    candidate = explicit or os.environ.get("SUDO_USER", "")
+    candidate = explicit or get_env(EnvKey.SUDO_USER)
     if not candidate:
         fail("cannot tell which user should get the sudo rule; pass --agent-user")
     if candidate == "root":
@@ -105,9 +120,12 @@ def resolve_agent_user(explicit: str | None) -> str:
         fail(f"user {candidate!r} does not exist on this host")
 
 
-def owner_ids(user: str, group: str) -> tuple[int, int]:
+def owner_ids(user: str, group: str) -> OwnerIds:
     try:
-        return pwd.getpwnam(user).pw_uid, grp.getgrnam(group).gr_gid
+        return OwnerIds(
+            uid=pwd.getpwnam(user).pw_uid,
+            gid=grp.getgrnam(group).gr_gid,
+        )
     except KeyError as error:
         fail(f"cannot resolve owner {user}:{group}: {error}")
 
@@ -116,8 +134,8 @@ def ensure_dir(path: Path, mode: int, user: str, group: str) -> None:
     if path.is_symlink():
         fail(f"{path} is a symlink; refusing to use it")
     path.mkdir(parents=True, exist_ok=True, mode=mode)
-    uid, gid = owner_ids(user, group)
-    os.chown(path, uid, gid)
+    owner = owner_ids(user, group)
+    os.chown(path, owner.uid, owner.gid)
     os.chmod(path, mode)
 
 
@@ -125,7 +143,7 @@ def write_file_atomic(
     path: Path, data: bytes, mode: int, user: str, group: str
 ) -> None:
     """Write bytes to a sibling temp file, fsync, then rename over the target."""
-    uid, gid = owner_ids(user, group)
+    owner = owner_ids(user, group)
     descriptor, temporary = tempfile.mkstemp(
         dir=str(path.parent), prefix=f".{path.name}."
     )
@@ -135,7 +153,7 @@ def write_file_atomic(
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        os.chown(temporary_path, uid, gid)
+        os.chown(temporary_path, owner.uid, owner.gid)
         os.chmod(temporary_path, mode)
         os.replace(temporary_path, path)
         directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
@@ -195,8 +213,8 @@ def install_sudoers(agent_user: str) -> None:
         )
         if result.returncode != 0:
             fail(f"visudo rejected the generated rule: {result.stderr.strip()}")
-        uid, gid = owner_ids("root", "root")
-        os.chown(temporary_path, uid, gid)
+        owner = owner_ids("root", "root")
+        os.chown(temporary_path, owner.uid, owner.gid)
         os.replace(temporary_path, SUDOERS_PATH)
         os.chmod(SUDOERS_PATH, 0o440)
     finally:
@@ -205,7 +223,7 @@ def install_sudoers(agent_user: str) -> None:
 
 
 def config_payload(agent_user: str, telegram_user_id: int, ttl_minutes: int) -> bytes:
-    payload: dict[str, Any] = {
+    payload: ConfigPayload = {
         "agent_user": agent_user,
         "telegram_user_id": telegram_user_id,
         "ttl_minutes": ttl_minutes,
